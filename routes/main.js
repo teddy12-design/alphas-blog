@@ -42,8 +42,6 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-});
-
 // router.get('', async (req, res) => {
 //   const locals = {
 //     title: "NodeJs Blog",
