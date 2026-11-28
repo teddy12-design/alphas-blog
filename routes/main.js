@@ -6,38 +6,41 @@ const Post = require('../models/Post');
  * GET /
  * HOME
 */
-router.get('', async (req, res) => {
+router.get("/", async (req, res, next) => {
   try {
-    const locals = {
-      title: "nodejs blog",
-      description: "Simple Blog created with NodeJs, Express & MongoDb."
-    }
+    const perPage = 10;
+    const requestedPage = Number.parseInt(req.query.page, 10);
+    const page = Number.isInteger(requestedPage) && requestedPage > 0
+      ? requestedPage
+      : 1;
 
-    let perPage = 10;
-    let page = req.query.page || 1;
+    const [data, count] = await Promise.all([
+      Post.find({})
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * perPage)
+        .limit(perPage)
+        .lean()
+        .exec(),
+      Post.countDocuments({})
+    ]);
 
-    const data = await Post.aggregate([ { $sort: { createdAt: -1 } } ])
-    .skip(perPage * page - perPage)
-    .limit(perPage)
-    .exec();
+    const totalPages = Math.ceil(count / perPage);
+    const nextPage = page < totalPages ? page + 1 : null;
 
-    // Count is deprecated - please use countDocuments
-    // const count = await Post.count();
-    const count = await Post.countDocuments({});
-    const nextPage = parseInt(page) + 1;
-    const hasNextPage = nextPage <= Math.ceil(count / perPage);
-
-    res.render('index', { 
-      locals,
+    res.render("index", {
+      locals: {
+        title: "nodejs blog",
+        description: "Simple Blog created with Node.js, Express & MongoDB."
+      },
       data,
       current: page,
-      nextPage: hasNextPage ? nextPage : null,
-      currentRoute: '/'
+      nextPage,
+      currentRoute: "/"
     });
-
   } catch (error) {
-    console.log(error);
+    next(error);
   }
+});
 
 });
 
