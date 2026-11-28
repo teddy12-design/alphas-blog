@@ -38,7 +38,8 @@ const mongoUrl = process.env.MONGO_URL?.trim();
 
 if (!mongoUrl) {
   throw new Error(
-    "Missing required environment variable: MONGO_URL",
+    'Missing required environment variable MONGO_URL. ' +
+    'Set it to a valid MongoDB connection string.'
   );
 }
 
