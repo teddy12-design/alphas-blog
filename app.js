@@ -34,8 +34,12 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(methodOverride('_method'));
 
-if (!process.env.MONGO_URL) {
-  throw new Error("MONGO_URL is missing");
+const mongoUrl = process.env.MONGO_URL?.trim();
+
+if (!mongoUrl) {
+  throw new Error(
+    "Missing required environment variable: MONGO_URL",
+  );
 }
 
 app.use(session({
